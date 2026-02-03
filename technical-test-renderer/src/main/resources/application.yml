@@ -5,6 +5,9 @@ spring:
 server:
   port: 8087
 
+pagination:
+  size: 6
+
 webclient:
   api:
     technical:
@@ -12,4 +15,5 @@ webclient:
       url: http://localhost:${webclient.api.technical.port}
       base-path: /
       flight-path: /flight
+      airport-path: /airport
 

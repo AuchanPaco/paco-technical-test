@@ -1,11 +1,18 @@
 spring:
   application:
     name: technical-test-api
-  main:
-    web-application-type: servlet
   data:
     mongodb:
-      database: auchan-tech-test
+      uri: mongodb://localhost:27017/auchan-tech-test
 
 server:
   port: 8086
+
+pagination:
+  size: 6
+
+logging:
+  level:
+    root: INFO
+    technical.test.api.services: DEBUG
+    org.springframework: INFO
