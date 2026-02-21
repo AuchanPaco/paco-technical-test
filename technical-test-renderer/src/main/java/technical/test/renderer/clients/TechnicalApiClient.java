@@ -28,4 +28,12 @@ public class TechnicalApiClient {
                 .retrieve()
                 .bodyToFlux(FlightViewModel.class);
     }
+
+    public Mono<FlightViewModel> createFlight(FlightViewModel flight) {
+        return webClient.post()
+            .uri(technicalApiProperties.getUrl() + technicalApiProperties.getFlightPath())
+            .bodyValue(flight)
+            .retrieve()
+            .bodyToMono(FlightViewModel.class);
+    }
 }
