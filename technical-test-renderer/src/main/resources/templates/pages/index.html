@@ -6,7 +6,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recherche de Vols</title>
+
     <style>
+        .search-section { margin: 1rem 0 1.25rem; }
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+        .field label { display:block; font-weight:600; margin-bottom:4px; }
+        .field input { width:100%; padding:6px 8px; }
+        .actions { display:flex; gap:10px; }
+        .link-reset { align-self:center; text-decoration:none; padding:6px 8px; border:1px solid #ccc; border-radius:4px; }
+
         body {
             margin: 0;
             padding: 0;
@@ -35,8 +43,7 @@
             color: #fff;
         }
 
-        td,
-        th {
+        td, th {
             border: 1px solid rgb(190, 190, 190);
             padding: 10px;
         }
@@ -66,18 +73,88 @@
             font-family: sans-serif;
             font-size: 0.8rem;
         }
+
+        /* Pagination */
+        .pager {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .pager a {
+            text-decoration: none;
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: #fff;
+        }
+        .pager .disabled {
+            opacity: .5;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
+
 <header>
     <h1>Recherche de Vols</h1>
 </header>
 
 <section>
-    <!-- Contenu de la recherche de vols -->
     <h2>Bienvenue sur notre site de recherche de vols</h2>
     <p>Commencez votre aventure en trouvant les meilleurs vols disponibles.</p>
-    <!-- Ajoutez ici le formulaire de recherche de vols ou d'autres éléments pertinents -->
+
+    <section class="search-section">
+        <h2>Rechercher un vol</h2>
+
+        <form th:action="@{/}" method="get" class="filters">
+            <div class="field">
+                <label for="origin">Origine</label>
+                <input id="origin" name="origin" th:value="${origin}">
+            </div>
+
+            <div class="field">
+                <label for="destination">Destination</label>
+                <input id="destination" name="destination" th:value="${destination}">
+            </div>
+
+            <div class="field">
+                <label for="minPrice">Prix min</label>
+                <input id="minPrice" name="minPrice" type="number" step="0.01" th:value="${minPrice}">
+            </div>
+
+            <div class="field">
+                <label for="maxPrice">Prix max</label>
+                <input id="maxPrice" name="maxPrice" type="number" step="0.01" th:value="${maxPrice}">
+            </div>
+
+            <input type="hidden" name="size" th:value="${size != null ? size : 6}">
+            <input type="hidden" name="page" value="0">
+
+            <label for="sort">Trier par</label>
+            <select id="sort" name="sort">
+                <option value="" th:selected="${sort == null or sort == ''}">(par défaut)</option>
+                <option value="price" th:selected="${sort == 'price'}">Prix (asc)</option>
+                <option value="price,desc" th:selected="${sort == 'price,desc'}">Prix (desc)</option>
+                <option value="departure" th:selected="${sort == 'departure'}">Départ (asc)</option>
+                <option value="departure,desc" th:selected="${sort == 'departure,desc'}">Départ (desc)</option>
+            </select>
+
+            <div class="actions">
+                <button type="submit">Filtrer</button>
+                <a th:href="@{/}" class="link-reset">Réinitialiser</a>
+            </div>
+        </form>
+    </section>
+    <div style="margin: 20px 0;">
+        <a th:href="@{/new}"
+           style="padding: 10px 15px; background-color: #27ae60; color: white;
+              border-radius: 5px; text-decoration: none; font-weight: bold;">
+            + Créer un nouveau vol
+        </a>
+    </div>
+
+
     <ul>
         <table>
             <tr>
@@ -85,19 +162,80 @@
                 <th scope="col">Arrivée à</th>
                 <th scope="col">Prix</th>
                 <th scope="col">Photo</th>
+
+                <th scope="col">Actions</th>
             </tr>
+
             <tr th:each="flight : ${flights}">
-                <th th:text="${flight.origin.name}"></th>
-                <th th:text="${flight.destination.name}"></th>
-                <th th:text="${flight.price}"></th>
-                <th th:text="${flight.photo}"></th>
+                <td th:text="${flight.origin.name}"></td>
+                <td th:text="${flight.destination.name}"></td>
+                <td th:text="${#numbers.formatDecimal(flight.price, 1, 'COMMA', 2, 'POINT') + ' €'}"></td>
+                <td>
+                    <img th:src="${flight.image}"
+                         alt=""
+                         loading="lazy"
+                         width="150px" height="auto"
+                         style="aspect-ratio: 3 / 2; object-fit: cover;" />
+                </td>
+
+                <td>
+                    <a th:href="@{/flights/{id}(
+                        id=${flight.id},
+                        origin=${origin},
+                        destination=${destination},
+                        minPrice=${minPrice},
+                        maxPrice=${maxPrice},
+                        page=${page},
+                        size=${size},
+                        sort=${sort}
+                    )}">
+                        Voir le vol
+                    </a>
+                </td>
             </tr>
         </table>
     </ul>
+
+    <div class="pager">
+
+        <a th:href="@{/(
+            origin=${origin},
+            destination=${destination},
+            minPrice=${minPrice},
+            maxPrice=${maxPrice},
+            page=${0},
+            size=${size},
+            sort=${sort}
+        )}">« Première</a>
+
+        <a th:href="@{/(
+            origin=${origin},
+            destination=${destination},
+            minPrice=${minPrice},
+            maxPrice=${maxPrice},
+            page=${prevPage},
+            size=${size},
+            sort=${sort}
+        )}">‹ Précédente</a>
+
+        <span>Page <span th:text="${page + 1}"></span></span>
+
+        <a th:href="@{/(
+            origin=${origin},
+            destination=${destination},
+            minPrice=${minPrice},
+            maxPrice=${maxPrice},
+            page=${nextPage},
+            size=${size},
+            sort=${sort}
+        )}">Suivante ›</a>
+    </div>
+
 </section>
 
 <footer>
-    <p>&copy; 2023 Recherche de Vols. Tous droits réservés.</p>
+    <p>&copy; 2026 Recherche de Vols. Tous droits réservés.</p>
 </footer>
+
 </body>
 </html>

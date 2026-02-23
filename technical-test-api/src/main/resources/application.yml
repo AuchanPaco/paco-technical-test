@@ -2,10 +2,10 @@ spring:
   application:
     name: technical-test-api
   main:
-    web-application-type: servlet
+    web-application-type: reactive
   data:
     mongodb:
-      database: auchan-tech-test
+      uri: mongodb://127.0.0.1:27017/auchan-tech-test
 
 server:
   port: 8086
