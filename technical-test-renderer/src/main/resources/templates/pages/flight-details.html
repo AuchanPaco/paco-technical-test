@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr" layout:decorate="~{decorators/master}"
+      xmlns:layout="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détail du vol</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f7fc;
+            color: #333;
+        }
+
+        header {
+            background-color: #3498db;
+            padding: 20px;
+            text-align: center;
+            color: #fff;
+        }
+
+        section {
+            padding: 40px;
+        }
+
+        .card {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            border-radius: 6px;
+            padding: 30px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+        }
+
+        .card img {
+            width: 100%;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            object-fit: cover;
+        }
+
+        .btn-back {
+            display: inline-block;
+            padding: 8px 14px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Détail du Vol</h1>
+</header>
+
+<a th:href="@{/(
+        origin=${param.origin},
+        destination=${param.destination},
+        minPrice=${param.minPrice},
+        maxPrice=${param.maxPrice},
+        page=${param.page},
+        size=${param.size},
+        sort=${param.sort}
+)}">← Retour aux résultats</a>
+
+    <div class="card">
+
+        <!-- Image -->
+        <img th:src="${flight.image}" alt="Image du vol">
+
+        <h2 th:text="${flight.origin.name + ' → ' + flight.destination.name}"></h2>
+
+        <p>
+            <strong>Origine :</strong>
+            <span th:text="${flight.origin.name}"></span>
+        </p>
+
+        <p>
+            <strong>Destination :</strong>
+            <span th:text="${flight.destination.name}"></span>
+        </p>
+
+        <p>
+            <strong>Prix :</strong>
+            <span th:text="${#numbers.formatDecimal(flight.price, 1, 'COMMA', 2, 'POINT')} + ' €'"></span>
+        </p>
+
+        <p>
+            <strong>Date de départ :</strong>
+            <span th:text="${flight.departure}"></span>
+        </p>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>&copy; 2026 Recherche de Vols. Tous droits réservés.</p>
+</footer>
+
+</body>
+</html>

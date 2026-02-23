@@ -44,7 +44,12 @@ public class FlightFacade {
         Double maxPrice,
         Pageable pageable
     ) {
-        return flightService.getFlightsByCreteria(origin, destination, minPrice, maxPrice, pageable)
+        return flightService.getFlightsByCriteria(origin, destination, minPrice, maxPrice, pageable)
+            .flatMap(this::convertRecord);
+    }
+
+    public Mono<FlightRepresentation> getFlight(String id){
+        return flightService.getFlight(id)
             .flatMap(this::convertRecord);
     }
 

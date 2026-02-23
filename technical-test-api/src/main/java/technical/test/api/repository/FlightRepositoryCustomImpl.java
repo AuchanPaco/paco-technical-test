@@ -28,10 +28,22 @@ public class FlightRepositoryCustomImpl implements FlightRepositoryCustom{
     ) {
         Query query = new Query();
 
+        Criteria priceCriteria = null;
+
+        if (minPrice != null && maxPrice != null) {
+            priceCriteria = Criteria.where("price").gte(minPrice).lte(maxPrice);
+        } else if (minPrice != null) {
+            priceCriteria = Criteria.where("price").gte(minPrice);
+        } else if (maxPrice != null) {
+            priceCriteria = Criteria.where("price").lte(maxPrice);
+        }
+
+        if (priceCriteria != null) {
+            query.addCriteria(priceCriteria);
+        }
+
         if (origin != null) query.addCriteria(Criteria.where("origin").is(origin));
         if (destination != null) query.addCriteria(Criteria.where("destination").is(destination));
-        if (minPrice != null) query.addCriteria(Criteria.where("price").gte(minPrice));
-        if (maxPrice != null) query.addCriteria(Criteria.where("price").lte(maxPrice));
 
         query.with(pageable);
         return mongoTemplate.find(query, FlightRecord.class);
