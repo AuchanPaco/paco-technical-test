@@ -29,5 +29,6 @@ public class CreateFlightRequest {
     private Double price;
 
     @NotBlank
+    @Pattern(regexp = "^https?://.+$", message = "image must be a valid URL")
     private String image;
 }

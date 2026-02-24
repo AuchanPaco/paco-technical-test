@@ -38,25 +38,28 @@ public class FlightFacade {
     }
 
     public Mono<FlightRepresentation> createFlight(CreateFlightRequest req) {
-        Mono<AirportRecord> originMono = airportService.findByIataCode(req.getOriginIata())
-                .switchIfEmpty(Mono.error(new IllegalArgumentException("Unknown origin iata=" + req.getOriginIata())));
+        String origin = req.getOriginIata().toUpperCase();
+        String destination = req.getDestinationIata().toUpperCase();
 
-        Mono<AirportRecord> destMono = airportService.findByIataCode(req.getDestinationIata())
-                .switchIfEmpty(Mono.error(new IllegalArgumentException("Unknown destination iata=" + req.getDestinationIata())));
-
-        if (req.getOriginIata().equalsIgnoreCase(req.getDestinationIata())) {
+        if (origin.equals(destination)) {
             return Mono.error(new IllegalArgumentException("origin and destination must be different"));
         }
         if (req.getArrival().isBefore(req.getDeparture())) {
             return Mono.error(new IllegalArgumentException("arrival must be after departure"));
         }
 
+        Mono<AirportRecord> originMono = airportService.findByIataCode(origin)
+                .switchIfEmpty(Mono.error(new IllegalArgumentException("Unknown origin iata=" + origin)));
+
+        Mono<AirportRecord> destMono = airportService.findByIataCode(destination)
+                .switchIfEmpty(Mono.error(new IllegalArgumentException("Unknown destination iata=" + destination)));
+
         return Mono.zip(originMono, destMono)
                 .flatMap(tuple -> {
                     FlightRecord toSave = FlightRecord.builder()
                             .id(UUID.randomUUID())
-                            .origin(req.getOriginIata().toUpperCase())
-                            .destination(req.getDestinationIata().toUpperCase())
+                            .origin(origin)
+                            .destination(destination)
                             .departure(req.getDeparture())
                             .arrival(req.getArrival())
                             .price(req.getPrice())
