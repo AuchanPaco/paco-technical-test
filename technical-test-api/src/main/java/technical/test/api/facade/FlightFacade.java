@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import technical.test.api.endpoints.dto.CreateFlightRequest;
+import technical.test.api.endpoints.dto.FlightFilterRequest;
 import technical.test.api.mapper.AirportMapper;
 import technical.test.api.mapper.FlightMapper;
 import technical.test.api.record.AirportRecord;
@@ -23,9 +24,9 @@ public class FlightFacade {
     private final FlightMapper flightMapper;
     private final AirportMapper airportMapper;
 
-    public Flux<FlightRepresentation> getAllFlights() {
-        return flightService.getAllFlights()
-                .flatMap(flightRecord -> airportService.findByIataCode(flightRecord.getOrigin())
+    public Flux<FlightRepresentation> getAllFlights(FlightFilterRequest filter) {
+        return flightService.searchFlights(filter)
+                .flatMapSequential(flightRecord -> airportService.findByIataCode(flightRecord.getOrigin())
                         .zipWith(airportService.findByIataCode(flightRecord.getDestination()))
                         .flatMap(tuple -> {
                             AirportRecord origin = tuple.getT1();
