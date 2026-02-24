@@ -90,7 +90,7 @@
                 <th th:text="${flight.origin.name}"></th>
                 <th th:text="${flight.destination.name}"></th>
                 <th th:text="${flight.price}"></th>
-                <th><img th:src="${flight.image}" style="max-width:120px;max-height:80px;"/></th>
+                <th><img th:src="${flight.image}" loading="lazy" decoding="async" width="120" height="80" style="object-fit:cover;" alt="flight destination"/></th>
             </tr>
         </table>
     </ul>
