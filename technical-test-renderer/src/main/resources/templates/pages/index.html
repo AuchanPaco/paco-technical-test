@@ -78,6 +78,18 @@
     <h2>Bienvenue sur notre site de recherche de vols</h2>
     <p>Commencez votre aventure en trouvant les meilleurs vols disponibles.</p>
     <!-- Ajoutez ici le formulaire de recherche de vols ou d'autres éléments pertinents -->
+
+    <form method="get">
+        <label for="sort">Trier par :</label>
+        <select id="sort" name="sort" onchange="this.form.submit()">
+            <option value="">Aucun</option>
+            <option value="price" th:selected="${sort == 'price'}">Prix croissant</option>
+            <option value="-price" th:selected="${sort == '-price'}">Prix décroissant</option>
+            <option value="destination" th:selected="${sort == 'destination'}">Destination A→Z</option>
+            <option value="-destination" th:selected="${sort == '-destination'}">Destination Z→A</option>
+        </select>
+    </form>
+
     <ul>
         <table>
             <tr>
@@ -85,12 +97,22 @@
                 <th scope="col">Arrivée à</th>
                 <th scope="col">Prix</th>
                 <th scope="col">Photo</th>
+                <th scope="col"></th>
             </tr>
+
             <tr th:each="flight : ${flights}">
-                <th th:text="${flight.origin.name}"></th>
-                <th th:text="${flight.destination.name}"></th>
-                <th th:text="${flight.price}"></th>
-                <th th:text="${flight.photo}"></th>
+                <td th:text="${flight.origin.name}"></td>
+                <td th:text="${flight.destination.name}"></td>
+                <td th:text="${#numbers.formatDecimal(flight.price, 1, 2) + ' €'}"></td>
+                <td>
+                    <img th:src="${flight.image}" loading="lazy" width="120">
+                </td>
+                <td>
+                    <a th:href="@{/flights/{id}(id=${flight.id}, sort=${sort})}">
+                        Voir détails
+                    </a>
+                </td>
+
             </tr>
         </table>
     </ul>
